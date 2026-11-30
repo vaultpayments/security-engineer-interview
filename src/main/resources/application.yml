@@ -3,3 +3,10 @@ spring:
     name: payout-approvals
   datasource:
     url: jdbc:h2:mem:approvals
+
+payout-gateway:
+  base-url: ${PAYOUT_GATEWAY_URL:http://localhost:8090}
+  api-key: ${PAYOUT_GATEWAY_API_KEY:local-placeholder}
+
+identity-service:
+  base-url: ${IDENTITY_SERVICE_URL:http://localhost:8091}
