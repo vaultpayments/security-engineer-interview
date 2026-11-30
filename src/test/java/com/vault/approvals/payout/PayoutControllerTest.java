@@ -6,6 +6,9 @@ import org.junit.jupiter.api.Test;
 
 import java.util.UUID;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -25,10 +28,11 @@ class PayoutControllerTest extends IntegrationTest {
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.status").value("AWAITING_APPROVAL"))
             .andExpect(jsonPath("$.recipientAccountLast4").value("6789"));
+        verify(payoutGateway, never()).send(any());
     }
 
     @Test
-    void payoutBelowRuleThresholdIsReady() throws Exception {
+    void payoutBelowRuleThresholdIsSentImmediately() throws Exception {
         var businessId = UUID.randomUUID();
         var admin = createUser(businessId, Role.ADMIN);
         var employee = createUser(businessId, Role.EMPLOYEE);
@@ -37,7 +41,8 @@ class PayoutControllerTest extends IntegrationTest {
         var payoutId = createPayout(employee, "999.99");
 
         mockMvc.perform(get("/payouts/{id}", payoutId).with(as(employee)))
-            .andExpect(jsonPath("$.status").value("READY"));
+            .andExpect(jsonPath("$.status").value("SENT"));
+        verify(payoutGateway).send(any());
     }
 
     @Test

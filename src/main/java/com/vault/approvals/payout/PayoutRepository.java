@@ -42,4 +42,12 @@ public class PayoutRepository {
             .query(Payout.class)
             .optional();
     }
+
+    public void updateStatus(UUID id, PayoutStatus status) {
+        jdbcClient
+            .sql("UPDATE payout SET status = :status WHERE id = :id")
+            .param("id", id)
+            .param("status", status.name())
+            .update();
+    }
 }
